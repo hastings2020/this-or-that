@@ -34,6 +34,7 @@ export default async function QuestionPage({
       </div>
       <h1>{question.prompt}</h1>
       <VoteBoard
+        key={question.id}
         initial={question}
         teamCode={team}
         signedInName={session?.user?.name}

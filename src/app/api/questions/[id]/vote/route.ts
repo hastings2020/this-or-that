@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { castVote } from "@/lib/db";
+import { castVote, pickNextUnansweredQuestionId } from "@/lib/db";
 import { resolveVoter } from "@/lib/session-voter";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,7 @@ export async function POST(
     const body = (await request.json()) as {
       optionId?: string;
       username?: string;
+      teamCode?: string;
     };
 
     if (!body.optionId) {
@@ -31,7 +32,12 @@ export async function POST(
     }
 
     const question = castVote(id, body.optionId, voter);
-    return NextResponse.json({ question });
+    const nextQuestionId = pickNextUnansweredQuestionId(
+      voter.username,
+      id,
+      body.teamCode,
+    );
+    return NextResponse.json({ question, nextQuestionId });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Could not cast vote.";

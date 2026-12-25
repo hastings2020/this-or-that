@@ -375,6 +375,55 @@ export function castVote(
   return detail;
 }
 
+/** Random unanswered question for this voter, excluding the one they just left. */
+export function pickNextUnansweredQuestionId(
+  username: string,
+  currentQuestionId: string,
+  teamCode?: string | null,
+): string | null {
+  const cleaned = normalizeUsername(username);
+  if (!cleaned || !currentQuestionId) return null;
+
+  const database = getDb();
+  let rows: { id: string }[];
+
+  if (teamCode) {
+    const code = teamCode.trim().toLowerCase();
+    rows = database
+      .prepare(
+        `
+        SELECT tq.question_id AS id
+        FROM team_questions tq
+        JOIN teams t ON t.id = tq.team_id
+        WHERE t.code = ?
+          AND tq.question_id != ?
+          AND NOT EXISTS (
+            SELECT 1 FROM votes v
+            WHERE v.question_id = tq.question_id AND v.username = ?
+          )
+      `,
+      )
+      .all(code, currentQuestionId, cleaned) as { id: string }[];
+  } else {
+    rows = database
+      .prepare(
+        `
+        SELECT q.id
+        FROM questions q
+        WHERE q.id != ?
+          AND NOT EXISTS (
+            SELECT 1 FROM votes v
+            WHERE v.question_id = q.id AND v.username = ?
+          )
+      `,
+      )
+      .all(currentQuestionId, cleaned) as { id: string }[];
+  }
+
+  if (rows.length === 0) return null;
+  return rows[Math.floor(Math.random() * rows.length)].id;
+}
+
 export function createTeam(input: {
   name: string;
   createdBy: string;

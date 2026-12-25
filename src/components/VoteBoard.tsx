@@ -1,10 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { QuestionDetail } from "@/lib/types";
 import { getStoredUsername } from "@/lib/username";
 import { UsernameGate } from "./UsernameGate";
+
+function isQuestionId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+  );
+}
 
 const ACCENTS = ["tomato", "sky", "mint", "sunshine"] as const;
 
@@ -23,6 +33,7 @@ export function VoteBoard({
   const [error, setError] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
   const [username, setUsername] = useState<string | null>(signedInName ?? null);
+  const router = useRouter();
 
   useEffect(() => {
     if (signedInName) {
@@ -64,28 +75,44 @@ export function VoteBoard({
     async (optionId: string, name: string) => {
       setBusy(true);
       setError(null);
+      let navigating = false;
       try {
         const response = await fetch(`/api/questions/${question.id}/vote`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ optionId, username: name }),
+          body: JSON.stringify({
+            optionId,
+            username: name,
+            teamCode: teamCode || undefined,
+          }),
         });
         const data = (await response.json()) as {
           question?: QuestionDetail;
+          nextQuestionId?: string | null;
           error?: string;
         };
         if (!response.ok || !data.question) {
           throw new Error(data.error ?? "Vote failed.");
         }
+        if (isQuestionId(data.nextQuestionId)) {
+          navigating = true;
+          const nextHref = teamCode
+            ? `/questions/${data.nextQuestionId}?team=${encodeURIComponent(teamCode)}`
+            : `/questions/${data.nextQuestionId}`;
+          router.push(nextHref);
+          return;
+        }
         setQuestion(data.question);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Vote failed.");
       } finally {
-        setBusy(false);
-        setPendingOptionId(null);
+        if (!navigating) {
+          setBusy(false);
+          setPendingOptionId(null);
+        }
       }
     },
-    [question.id],
+    [question.id, router, teamCode],
   );
 
   function handleOptionClick(optionId: string) {
