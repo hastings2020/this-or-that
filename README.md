@@ -10,13 +10,13 @@ Loud sticker-board this-or-that: pick a side, stamp the tally, share a team pack
 
 - **Next.js** (App Router) + React + TypeScript + Tailwind CSS
 - **better-sqlite3** (`data/this-or-that.sqlite`)
-- **Auth.js (next-auth v5)** — email/password credentials locally; optional GitHub OAuth
+- **Auth.js (next-auth v5)** — email/password credentials locally; optional GitHub or Google OAuth
 
 ## Quick start
 
 ```bash
 cp .env.example .env.local
-# set AUTH_SECRET (required), optionally AUTH_GITHUB_ID / AUTH_GITHUB_SECRET
+# set AUTH_SECRET (required), optionally GitHub and/or Google OAuth vars
 npm install
 npm run dev
 ```
@@ -35,6 +35,7 @@ openssl rand -base64 32
 - Display name on the account is used for votes and team packs when signed in
 - Anonymous nickname voting still works via `localStorage` until you sign in
 - **Optional GitHub OAuth**: set `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`, callback `http://localhost:3000/api/auth/callback/github`
+- **Optional Google OAuth**: set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, callback `http://localhost:3000/api/auth/callback/google`
 
 Env vars (see `.env.example`):
 
@@ -44,6 +45,8 @@ Env vars (see `.env.example`):
 | `AUTH_URL` | recommended | e.g. `http://localhost:3000` |
 | `AUTH_GITHUB_ID` | no | Enables GitHub button when both GitHub vars set |
 | `AUTH_GITHUB_SECRET` | no | GitHub OAuth client secret |
+| `AUTH_GOOGLE_ID` | no | Enables Google button when both Google vars set |
+| `AUTH_GOOGLE_SECRET` | no | Google OAuth client secret |
 
 ## Features
 
@@ -64,8 +67,11 @@ Production env (same as local, with a public `AUTH_URL`):
 | `AUTH_URL` | yes in prod | Public site origin, e.g. `https://your-domain.com` |
 | `AUTH_GITHUB_ID` | no | Optional GitHub OAuth |
 | `AUTH_GITHUB_SECRET` | no | Optional GitHub OAuth |
+| `AUTH_GOOGLE_ID` | no | Optional Google OAuth |
+| `AUTH_GOOGLE_SECRET` | no | Optional Google OAuth |
 
-GitHub OAuth callback: `https://<your-domain>/api/auth/callback/github`.
+GitHub OAuth callback: `https://<your-domain>/api/auth/callback/github`.  
+Google OAuth callback: `https://<your-domain>/api/auth/callback/google`.
 
 ```bash
 docker build -t this-or-that .

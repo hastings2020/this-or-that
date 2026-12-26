@@ -6,7 +6,13 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { setStoredUsername } from "@/lib/username";
 
-export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
+export function SignInForm({
+  githubEnabled,
+  googleEnabled,
+}: {
+  githubEnabled: boolean;
+  googleEnabled: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,16 +67,27 @@ export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
       <button type="submit" className="btn solid wide" disabled={busy}>
         {busy ? "Signing in…" : "Sign in"}
       </button>
-      {githubEnabled ? (
+      {githubEnabled || googleEnabled ? (
         <>
           <div className="divider">or</div>
-          <button
-            type="button"
-            className="btn ghost wide"
-            onClick={() => void signIn("github", { callbackUrl: "/" })}
-          >
-            Continue with GitHub
-          </button>
+          {googleEnabled ? (
+            <button
+              type="button"
+              className="btn ghost wide"
+              onClick={() => void signIn("google", { callbackUrl: "/" })}
+            >
+              Continue with Google
+            </button>
+          ) : null}
+          {githubEnabled ? (
+            <button
+              type="button"
+              className="btn ghost wide"
+              onClick={() => void signIn("github", { callbackUrl: "/" })}
+            >
+              Continue with GitHub
+            </button>
+          ) : null}
         </>
       ) : null}
       <p className="auth-alt">

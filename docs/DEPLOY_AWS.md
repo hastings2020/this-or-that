@@ -18,11 +18,14 @@ AUTH_SECRET=<required — openssl rand -base64 32>
 AUTH_URL=https://<YOUR_DOMAIN>
 AUTH_GITHUB_ID=<optional>
 AUTH_GITHUB_SECRET=<optional>
+AUTH_GOOGLE_ID=<optional>
+AUTH_GOOGLE_SECRET=<optional>
 NODE_ENV=production
 PORT=3000
 ```
 
-GitHub OAuth callback: `https://<YOUR_DOMAIN>/api/auth/callback/github`
+GitHub OAuth callback: `https://<YOUR_DOMAIN>/api/auth/callback/github`  
+Google OAuth callback: `https://<YOUR_DOMAIN>/api/auth/callback/google`
 
 Local smoke before deploy:
 
