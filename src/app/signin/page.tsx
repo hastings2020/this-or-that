@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { githubAuthEnabled } from "@/auth";
+import { githubAuthEnabled, googleAuthEnabled } from "@/auth";
 import { SignInForm } from "@/components/AuthForms";
 
 export default function SignInPage() {
@@ -8,7 +8,10 @@ export default function SignInPage() {
       <Link href="/" className="back-link">
         ← Home
       </Link>
-      <SignInForm githubEnabled={githubAuthEnabled()} />
+      <SignInForm
+        githubEnabled={githubAuthEnabled()}
+        googleEnabled={googleAuthEnabled()}
+      />
     </article>
   );
 }
